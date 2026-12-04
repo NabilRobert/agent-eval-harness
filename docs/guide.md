@@ -376,4 +376,5 @@ These two keep the committed files honest, and CI runs both.
   for run in runs/*/; do uv run agent-eval report "$run" --check; done
   uv run agent-eval publish --check
   uv run agent-eval compare runs/smoke-b1 runs/smoke-b1
+  gitleaks git --no-banner --redact .   # secrets in any commit; exceptions in .gitleaks.toml
   ```

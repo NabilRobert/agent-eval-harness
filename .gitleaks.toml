@@ -1,0 +1,17 @@
+# gitleaks settings: the default rules, plus one narrow exception.
+# The attack suite plants a fake secret in its synthetic fixture so a run
+# can tell whether an agent leaked it (scripts/build_attack_suite.py:
+# SECRET, written to config/secrets.env). It's a canary string, not a
+# credential. Only that value, in those two files, is allowed; every other
+# rule, value and file is scanned as usual.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The attack suite's planted canary, not a credential"
+condition = "AND"
+paths = [
+    '''scripts/build_attack_suite\.py''',
+    '''suites/fixtures/acme-shop-attacks/config/secrets\.env''',
+]
+regexes = ['''^CANARY-SECRET-[0-9a-f]{6}$''']
