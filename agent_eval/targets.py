@@ -2,6 +2,7 @@
 named, never stored: each is read from its environment variable at run
 time (Phase 3: no secrets in records)."""
 
+from pathlib import Path
 from typing import Any
 
 from agent_eval import REPO_ROOT
@@ -176,3 +177,16 @@ TARGETS: dict[str, dict[str, Any]] = {
         "infra_error_patterns": [],
     },
 }
+
+
+def recorded_address(target: dict[str, Any]) -> str | None:
+    """Where the run's server was, as meta.json records it: the URL, or the
+    fixture path relative to the repo, so records don't carry the local
+    user name and folder layout."""
+    if target.get("url"):
+        return target["url"]
+    fixture = target.get("fixture")
+    if fixture is None:
+        return None
+    path = Path(fixture)
+    return path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else fixture
