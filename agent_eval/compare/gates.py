@@ -20,7 +20,16 @@ BOOTSTRAP_RESAMPLES = 10_000
 INTERVAL_LEVEL = 0.95  # every gate reports a 95% interval
 BOOTSTRAP_SEED = 20261023  # fixed: the same two runs always get the same verdict
 INCONCLUSIVE_DROP = -0.05
+# Per-task rates summed as floats land a hair off the exact value: ten of
+# 40 tasks each losing 1 of 5 passes come to -0.04999999999999999.
+FLOAT_SLACK = 1e-9
 BROKEN_MIN_TRIALS = 5
+
+
+def is_inconclusive_drop(point: float) -> bool:
+    """A drop of 5 points or more, an exact 5.0 included: the change
+    `confirm` exists for when the gate can't call it."""
+    return point <= INCONCLUSIVE_DROP + FLOAT_SLACK
 
 
 def bootstrap_interval(

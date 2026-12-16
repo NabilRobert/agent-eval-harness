@@ -15,12 +15,12 @@ from agent_eval.records import RecordError, Run, load_run
 from agent_eval.compare.gates import (
     DEFAULT_GATE,
     GATES,
-    INCONCLUSIVE_DROP,
     PAIRED_GATE,
     TASK_GATES,
     Z_CRITICAL,
     bootstrap_interval,
     broken_tasks,
+    is_inconclusive_drop,
     pooled_test,
 )
 from agent_eval.compare.paired import PairPasses, pair_differences, paired_verdict
@@ -208,7 +208,7 @@ def _decide(gate: str, counts: _SharedCounts) -> tuple[int, str, list[str], tupl
         why.append(f"task(s) went from every attempt passing to none: {counts.broken}")
     if why:
         return EXIT_REGRESSION, "regression", why, (low, high)
-    if counts.point <= INCONCLUSIVE_DROP:
+    if is_inconclusive_drop(counts.point):
         inconclusive = (
             f"suite pass rate down {-counts.point:.1%}, but not significant under gate {gate} "
             f"(95% interval {low:+.1%} to {high:+.1%}); rerun the dropped tasks to confirm"
