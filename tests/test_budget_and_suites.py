@@ -33,6 +33,21 @@ def test_estimate_over_budget_is_refused_before_spending() -> None:
         plan(n_trials=200, budget=0.01, price=PRICE, tokens_per_trial=(10_000, 2_000))
 
 
+@pytest.mark.parametrize("budget", [float("nan"), float("inf"), -1.0])
+def test_a_budget_that_is_not_a_real_amount_is_refused(budget: float) -> None:
+    """NaN compares false with everything: it passed the estimate check and
+    became a per-trial cost cap Inspect never enforces."""
+    with pytest.raises(BudgetError, match="budget"):
+        plan(n_trials=10, budget=budget, price=PRICE, tokens_per_trial=(3_000, 400))
+
+
+@pytest.mark.parametrize("n_trials", [0, -17])
+def test_a_run_with_no_trials_is_refused_before_planning(n_trials: int) -> None:
+    """--epochs 0 used to crash dividing the budget by zero trials."""
+    with pytest.raises(BudgetError, match="trials"):
+        plan(n_trials=n_trials, budget=5, price=PRICE, tokens_per_trial=(3_000, 400))
+
+
 def test_per_trial_cap_bounds_the_whole_run() -> None:
     """If every trial ran to its cap, the run would cost exactly the
     budget: the guarantee that replaces a run-level check."""

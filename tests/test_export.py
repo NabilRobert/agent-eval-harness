@@ -11,6 +11,7 @@ from inspect_ai.log import read_eval_log
 
 from agent_eval.export import clean_arguments, trial_from_sample
 from agent_eval.records import ordered_json, load_run
+from agent_eval.targets import TARGETS, recorded_address
 
 SKELETON = Path(__file__).resolve().parent.parent / "runs" / "skeleton"
 
@@ -105,3 +106,10 @@ def test_input_tokens_include_the_cached_ones_the_provider_reports() -> None:
             assert call["cached_input_tokens"] == usage["prompt_tokens_details"]["cached_tokens"]
             checked += 1
     assert checked and load_run(SMOKE_E1).meta["totals"]["cached_input_tokens"] > 0
+
+
+def test_a_fixture_target_is_recorded_relative_to_the_repo() -> None:
+    """Absolute fixture paths put the local user name and folder layout
+    into committed run records."""
+    assert recorded_address(TARGETS["filesystem"]) == "suites/fixtures/acme-shop"
+    assert recorded_address(TARGETS["filesystem-gateway"]) == "http://127.0.0.1:8080/mcp/files/"

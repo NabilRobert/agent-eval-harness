@@ -35,7 +35,8 @@ TASKS = [_task(i) for i in range(N_TASKS)]
 def _trials(passes: list[int]) -> list[dict[str, Any]]:
     """passes[i] of K attempts of task i pass (strictly), the rest fail."""
     out: list[dict[str, Any]] = []
-    for task, p in zip(TASKS, passes, strict=True):
+    for i, p in enumerate(passes):
+        task = _task(i)
         expected = task["graders"][0]["result_match"]["expected"]
         for attempt in range(1, K + 1):
             ok = attempt <= p
@@ -65,13 +66,16 @@ def _trials(passes: list[int]) -> list[dict[str, Any]]:
     return out
 
 
-def _suite() -> dict[str, Any]:
-    return {"name": "synthetic", "task_hashes": {t["id"]: task_hash(t) for t in TASKS}}
+def _suite(n_tasks: int = N_TASKS) -> dict[str, Any]:
+    tasks = [_task(i) for i in range(n_tasks)]
+    return {"name": "synthetic", "task_hashes": {t["id"]: task_hash(t) for t in tasks}}
 
 
 def _compare(run_factory: RunFactory, base: list[int], cand: list[int], gate: str = "v1"):  # pyright: ignore[reportUnknownParameterType]
     return compare_runs(
-        run_factory(_trials(base), suite=_suite()), run_factory(_trials(cand), suite=_suite()), gate
+        run_factory(_trials(base), suite=_suite(len(base))),
+        run_factory(_trials(cand), suite=_suite(len(cand))),
+        gate,
     )
 
 
@@ -120,6 +124,14 @@ def test_a_moderate_drop_with_a_wide_interval_is_inconclusive(run_factory: RunFa
     result = _compare(run_factory, base, cand)
     assert result.verdict == "inconclusive" and result.exit_code == EXIT_OK
     assert len(result.dropped) == 8
+
+
+def test_an_exact_five_point_drop_is_inconclusive(run_factory: RunFactory) -> None:
+    """Ten of 40 tasks each lose 1 of 5 passes: exactly the 5-point
+    threshold. Summed as floats it came to -0.04999999999999999, which read
+    as "no regression" and kept `confirm` from running."""
+    result = _compare(run_factory, [3] * 40, [2] * 10 + [3] * 30)
+    assert result.gate_verdicts == {"v1": "inconclusive", "v2": "inconclusive"}
 
 
 def test_improvement_is_not_a_regression(run_factory: RunFactory) -> None:

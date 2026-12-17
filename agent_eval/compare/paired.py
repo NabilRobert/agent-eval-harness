@@ -5,7 +5,7 @@ Pure, like gates.py: it works on each run's regraded strict passes keyed by
 A pair is the same simulated customer (scenario and seed) met by both
 agents, so a scenario's difficulty cancels out of the pair's difference."""
 
-from agent_eval.compare.gates import INCONCLUSIVE_DROP, paired_bootstrap_interval
+from agent_eval.compare.gates import is_inconclusive_drop, paired_bootstrap_interval
 
 PairPasses = dict[tuple[str, int], bool | None]  # (task_id, attempt) -> pass; None for an error
 
@@ -37,7 +37,7 @@ def paired_verdict(
     if high < 0:
         why = f"paired pass rate dropped {-point:.1%} over {pairs} pairs ({interval}, entirely below 0)"
         return "regression", [why], (low, high), point
-    if point <= INCONCLUSIVE_DROP:
+    if is_inconclusive_drop(point):
         why = (
             f"paired pass rate down {-point:.1%} over {pairs} pairs, but not significant "
             f"({interval}); `agent-eval plan-pairs` says how many pairs would resolve it"

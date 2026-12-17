@@ -16,6 +16,7 @@ from agent_eval.budget import cost_usd
 from agent_eval.grading import GRADER_VERSION, grade_one, stored_spec
 from agent_eval.records import ordered_json, sha256_hex, task_hash
 from agent_eval.suites import FROZEN_SUITES
+from agent_eval.targets import recorded_address
 
 # More than this share of errored trials and the run can't be compared.
 INCOMPLETE_ERROR_SHARE = 0.10
@@ -207,7 +208,7 @@ def build_meta(  # noqa: PLR0913 -- keyword-only, one per meta.json section
         else {
             "name": target["name"],
             "transport": target.get("transport", "streamable-http"),
-            "address": target.get("url") or target.get("fixture"),
+            "address": recorded_address(target),
             # direct / gateway-off / gateway-on (Project 4b); absent on older runs.
             "configuration": target.get("configuration"),
         },

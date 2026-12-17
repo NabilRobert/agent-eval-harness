@@ -17,6 +17,7 @@ A model with no price can't be capped in dollars, so it may only run
 smoke-sized runs, still bounded by the per-trial token limit."""
 
 import json
+import math
 from pathlib import Path
 from typing import Any, cast
 
@@ -103,6 +104,16 @@ def measured_tokens_per_trial(runs_dir: Path, suite: str, model: str) -> tuple[i
     return sum(t[0] for t in totals) // n, sum(t[1] for t in totals) // n
 
 
+def _check_plan_inputs(n_trials: int, budget: float) -> None:
+    """Refuses inputs that would make the cost cap meaningless. NaN is the
+    trap: it compares false with everything, so it passed the estimate
+    check and became a per-trial cap Inspect never enforces."""
+    if n_trials < 1:
+        raise BudgetError(f"the run has {n_trials} trials; set --epochs to 1 or more")
+    if not math.isfinite(budget) or budget < 0:
+        raise BudgetError(f"the budget must be a dollar amount of 0 or more, not {budget}")
+
+
 def plan(
     *,
     n_trials: int,
@@ -111,6 +122,7 @@ def plan(
     tokens_per_trial: tuple[int, int] | None,
 ) -> dict[str, Any]:
     """The run's spending plan, or BudgetError if it can't be run safely."""
+    _check_plan_inputs(n_trials, budget)
     basis = "measured" if tokens_per_trial else "default (pessimistic)"
     per_trial = tokens_per_trial or DEFAULT_TOKENS_PER_TRIAL
     if price is None:
