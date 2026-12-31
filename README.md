@@ -81,9 +81,18 @@ ones. [Full method](docs/methodology.md#how-the-runs-are-made) and
 
 ## Run it
 
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
 ```bash
 uv sync --frozen --extra dev
 uv run agent-eval run --plan-only   # cost plan for a full run, spends nothing
+```
+
+Two more that need no key and no network:
+
+```bash
+uv run agent-eval compare runs/fs-mini-base runs/fs-mini-degraded   # a committed regression; exits 1
+uv run pytest                                                       # the offline tests
 ```
 
 Every command, the keys, the budget guard, tracing, and how to reproduce
